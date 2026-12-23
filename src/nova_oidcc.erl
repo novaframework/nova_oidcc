@@ -93,7 +93,7 @@ Start an oidcc provider configuration worker.
 Call this from your application's `start/2` or supervision tree.
 Returns the worker pid.
 """.
--spec start_provider(atom(), map()) -> {ok, pid()} | {error, term()}.
+-spec start_provider(atom(), map()) -> gen_server:start_ret().
 start_provider(Name, #{issuer := Issuer}) ->
     oidcc_provider_configuration_worker:start_link(#{
         issuer => Issuer,

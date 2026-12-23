@@ -30,7 +30,9 @@ Add to route group plugins:
 
 -export([pre_request/4, post_request/4, plugin_info/0]).
 
--spec pre_request(map(), term(), map(), term()) -> term().
+-spec pre_request(cowboy_req:req(), term(), map(), term()) ->
+    {ok, cowboy_req:req(), term()}
+    | {stop, {redirect, term()} | {status, term()}, cowboy_req:req(), term()}.
 pre_request(Req, _Env, Options, State) ->
     SessionKey = maps:get(session_key, Options, <<"oidcc_user">>),
     case nova_session:get(Req, SessionKey) of
@@ -41,13 +43,13 @@ pre_request(Req, _Env, Options, State) ->
             OnUnauth = maps:get(on_unauthorized, Options, {redirect, <<"/auth/google/login">>}),
             case OnUnauth of
                 {redirect, Url} ->
-                    {break, {redirect, Url}, Req, State};
+                    {stop, {redirect, Url}, Req, State};
                 {status, Code} ->
-                    {break, {status, Code}, Req, State}
+                    {stop, {status, Code}, Req, State}
             end
     end.
 
--spec post_request(map(), term(), map(), term()) -> term().
+-spec post_request(cowboy_req:req(), term(), map(), term()) -> {ok, cowboy_req:req(), term()}.
 post_request(Req, _Env, _Options, State) ->
     {ok, Req, State}.
 

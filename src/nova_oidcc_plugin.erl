@@ -32,7 +32,9 @@ Add to route group plugins:
 
 -doc """
 Let the request through when the session holds a user under `session_key`,
-decoding it and setting it as `oidcc_user` on the request.
+decoding it and setting it as `oidcc_user` on the request. The stored value
+is decoded with `binary_to_term/2` in `safe` mode; a value that does not
+decode is treated as no session.
 
 Otherwise stop the request with the `on_unauthorized` action, either
 `{redirect, Url}` or `{status, Code}`. The default is
@@ -43,11 +45,10 @@ Otherwise stop the request with the `on_unauthorized` action, either
     | {stop, {redirect, term()} | {status, term()}, cowboy_req:req(), term()}.
 pre_request(Req, _Env, Options, State) ->
     SessionKey = maps:get(session_key, Options, <<"oidcc_user">>),
-    case nova_session:get(Req, SessionKey) of
-        {ok, UserBin} ->
-            User = binary_to_term(UserBin),
+    case session_user(Req, SessionKey) of
+        {ok, User} ->
             {ok, Req#{oidcc_user => User}, State};
-        {error, _} ->
+        error ->
             OnUnauth = maps:get(on_unauthorized, Options, {redirect, <<"/auth/google/login">>}),
             case OnUnauth of
                 {redirect, Url} ->
@@ -76,3 +77,15 @@ plugin_info() ->
             {session_key, <<"Session key for user data (default: oidcc_user)">>}
         ]
     }.
+
+session_user(Req, SessionKey) ->
+    case nova_session:get(Req, SessionKey) of
+        {ok, UserBin} ->
+            try
+                {ok, binary_to_term(UserBin, [safe])}
+            catch
+                error:badarg -> error
+            end;
+        {error, _} ->
+            error
+    end.

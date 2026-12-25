@@ -90,8 +90,10 @@ redirect_uri(Provider) ->
 -doc """
 Start an oidcc provider configuration worker.
 
-Call this from your application's `start/2` or supervision tree.
-Returns the worker pid.
+Call this from your application's `start/2` or supervision tree. The
+worker is linked to the caller and registered under `provider_name/1`.
+Returns the `oidcc_provider_configuration_worker:start_link/1` result,
+`{ok, Pid}` on success.
 """.
 -spec start_provider(atom(), map()) -> gen_server:start_ret().
 start_provider(Name, #{issuer := Issuer}) ->

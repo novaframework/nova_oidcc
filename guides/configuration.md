@@ -56,7 +56,16 @@ The base URL of your application. Used to construct redirect URIs.
 - **Type:** `binary()`
 - **Default:** `<<"http://localhost:8080">>`
 
-The callback URL for a provider named `google` will be `{base_url}/auth/google/callback`.
+The callback URL for a provider named `google` will be
+`{base_url}{auth_path_prefix}/google/callback`.
+
+### `auth_path_prefix`
+
+The path prefix the login and callback routes are mounted under. Used to
+construct redirect URIs, so it must match the `prefix` of the route group.
+
+- **Type:** `binary()`
+- **Default:** `<<"/auth">>`
 
 ### `scopes`
 

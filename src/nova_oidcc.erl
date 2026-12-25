@@ -100,5 +100,10 @@ start_provider(Name, #{issuer := Issuer}) ->
         name => {local, provider_name(Name)}
     }).
 
+-doc """
+Return the registered name of the configuration worker for `Provider`,
+`nova_oidcc_<Provider>`, as started by `start_provider/2`.
+""".
+-spec provider_name(atom()) -> atom().
 provider_name(Provider) ->
     list_to_atom("nova_oidcc_" ++ atom_to_list(Provider)).

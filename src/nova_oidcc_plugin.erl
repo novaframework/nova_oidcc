@@ -30,6 +30,14 @@ Add to route group plugins:
 
 -export([pre_request/4, post_request/4, plugin_info/0]).
 
+-doc """
+Let the request through when the session holds a user under `session_key`,
+decoding it and setting it as `oidcc_user` on the request.
+
+Otherwise stop the request with the `on_unauthorized` action, either
+`{redirect, Url}` or `{status, Code}`. The default is
+`{redirect, <<"/auth/google/login">>}`.
+""".
 -spec pre_request(cowboy_req:req(), term(), map(), term()) ->
     {ok, cowboy_req:req(), term()}
     | {stop, {redirect, term()} | {status, term()}, cowboy_req:req(), term()}.
@@ -49,10 +57,12 @@ pre_request(Req, _Env, Options, State) ->
             end
     end.
 
+-doc "No-op; returns the request unchanged.".
 -spec post_request(cowboy_req:req(), term(), map(), term()) -> {ok, cowboy_req:req(), term()}.
 post_request(Req, _Env, _Options, State) ->
     {ok, Req, State}.
 
+-doc "Return the plugin metadata Nova shows for this plugin.".
 -spec plugin_info() -> map().
 plugin_info() ->
     #{

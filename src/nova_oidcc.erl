@@ -16,7 +16,8 @@ OpenID Connect integration for Nova.
     }},
     {scopes, [<<"openid">>, <<"profile">>, <<"email">>]},
     {on_success, {redirect, <<"/">>}},
-    {on_failure, {status, 401}}
+    {on_failure, {status, 401}},
+    {auth_path_prefix, <<"/auth">>}
 ]}
 ```
 
@@ -63,12 +64,14 @@ config() ->
     OnSuccess = application:get_env(nova_oidcc, on_success, {redirect, <<"/">>}),
     OnFailure = application:get_env(nova_oidcc, on_failure, {status, 401}),
     BaseUrl = application:get_env(nova_oidcc, base_url, <<"http://localhost:8080">>),
+    Prefix = application:get_env(nova_oidcc, auth_path_prefix, ~"/auth"),
     #{
         providers => Providers,
         scopes => Scopes,
         on_success => OnSuccess,
         on_failure => OnFailure,
-        base_url => BaseUrl
+        base_url => BaseUrl,
+        auth_path_prefix => Prefix
     }.
 
 -doc "Return configuration for a specific provider.".
@@ -80,12 +83,19 @@ provider_config(Provider) ->
         error -> {error, not_found}
     end.
 
--doc "Build the redirect URI for a provider.".
+-doc """
+Build the callback redirect URI for a provider:
+`<base_url><auth_path_prefix>/<Provider>/callback`.
+
+`auth_path_prefix` defaults to `<<"/auth">>` and must match the prefix the
+callback route is mounted under.
+""".
 -spec redirect_uri(atom()) -> binary().
 redirect_uri(Provider) ->
     BaseUrl = application:get_env(nova_oidcc, base_url, <<"http://localhost:8080">>),
+    Prefix = application:get_env(nova_oidcc, auth_path_prefix, ~"/auth"),
     ProviderBin = atom_to_binary(Provider, utf8),
-    <<BaseUrl/binary, "/auth/", ProviderBin/binary, "/callback">>.
+    <<BaseUrl/binary, Prefix/binary, "/", ProviderBin/binary, "/callback">>.
 
 -doc """
 Start an oidcc provider configuration worker.
